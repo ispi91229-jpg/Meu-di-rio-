@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fdfbf7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Meu diário</title>
+<style>
+  :root {
+    --bg-app: #f3efe8;
+    --bg-paper: #fdfbf7;
+    --card-bg: #ffffff;
+    --line-color: #e6dfd5;
+    --margin-line: #eab8b8;
+    --text-main: #2b2623;
+    --text-muted: #786f68;
+    --accent: #c57b82;
+    --accent-hover: #b0656c;
+    --btn-bg: #f6f2eb;
+    --btn-border: #dfd7cb;
+    --shadow: 0 8px 28px rgba(0,0,0,0.08);
+  }
+  body.dark-mode {
+    --bg-app: #121212;
+    --bg-paper: #1c1c1e;
+    --card-bg: #1c1c1e;
+    --line-color: #2c2c2e;
+    --margin-line: #4a2a2e;
+    --text-main: #f2f2f7;
+    --text-muted: #98989f;
+    --accent: #c57b82;
+    --accent-hover: #d48a91;
+    --btn-bg: #2c2c2e;
+    --btn-border: #3a3a3c;
+    --shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0; padding: 16px; background-color: var(--bg-app); color: var(--text-main);
+    transition: background-color 0.25s, color 0.25s; display: flex; flex-direction: column;
+    align-items: center; min-height: 100vh;
+  }
+  .top-bar {
+    width: 100%; max-width: 760px; display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 18px; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { font-family: Georgia, serif; font-size: 1.55rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    background: var(--card-bg); border: 1px solid var(--btn-border); color: var(--text-main);
+    padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .card {
+    width: 100%; max-width: 760px; background: var(--card-bg); border-radius: 18px;
+    box-shadow: var(--shadow); padding: 24px; border: 1px solid var(--btn-border);
+  }
+  #lock-card { max-width: 440px; margin-top: 20px; }
+  h2 { font-family: Georgia, serif; font-size: 1.5rem; margin: 0 0 8px 0; }
+  p.sub { color: var(--text-muted); font-size: 0.95rem; line-height: 1.45; margin: 0 0 18px 0; }
+  label.lbl { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .pass-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  input[type="password"], input[type="text"], input[type="date"] {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--btn-border); border-radius: 12px;
+    background: var(--bg-paper); color: var(--text-main); font-size: 1rem; outline: none;
+  }
+  .btn-main {
+    width: 100%; padding: 13px; border-radius: 12px; border: none; background: var(--accent);
+    color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; margin-bottom: 10px;
+  }
+  .btn-sec {
+    width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--btn-border);
+    background: var(--bg-paper); color: var(--text-main); font-size: 0.92rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .date-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .date-row input[type="date"] { width: auto; flex: 1; min-width: 140px; padding: 8px 12px; }
+  .small-btn {
+    padding: 8px 12px; border-radius: 10px; border: 1px solid var(--btn-border);
+    background: var(--btn-bg); color: var(--text-main); cursor: pointer; font-size: 0.88rem; font-weight: 500;
+  }
+  .mood-box {
+    background: var(--bg-paper); border: 1px solid var(--btn-border); border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .mood-btn {
+    font-size: 1.35rem; background: transparent; border: 2px solid transparent;
+    border-radius: 50%; padding: 4px 7px; cursor: pointer; opacity: 0.65;
+  }
+  .mood-btn.selected { opacity: 1; border-color: var(--accent); background: var(--btn-bg); }
+  .tools-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  textarea {
+    width: 100%; min-height: 360px; border: 1px solid var(--line-color); border-radius: 12px;
+    padding: 12px 16px 12px 42px; font-size: 1.05rem; line-height: 32px; color: var(--text-main);
+    background-color: var(--bg-paper); resize: vertical; outline: none;
+    background-image: linear-gradient(90deg, transparent 32px, var(--margin-line) 32px, var(--margin-line) 34px, transparent 34px),
+                      linear-gradient(var(--line-color) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 32px; background-attachment: local;
+  }
+  .status-bar {
+    display: flex; justify-content: space-between; font-size: 0.82rem;
+    color: var(--text-muted); margin: 8px 0 14px 0;
+  }
+  .backup-row { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line-color); }
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    justify-content: center; align-items: center; padding: 16px; z-index: 99;
+  }
+  .modal-card {
+    background: var(--card-bg); color: var(--text-main); padding: 22px; border-radius: 16px;
+    width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const DB_KEY = 'meu_diario_cofre_v2';
+const NAME_KEY = 'meu_diario_titulo';
+const THEME_KEY = 'meu_diario_tema';
+let sessionKey = null;
+let store = { entries: {}, apiKey: '' };
+let activeMood = '';
+let saveTimer = null;
+
+function createManifest() {
+  const svg = '<svg xmlns="http://w3.org" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#c57b82"/><text x="50" y="66" font-size="52" text-anchor="middle">📖</text></svg>';
+  const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  const manifest = {
+    name: localStorage.getItem(NAME_KEY) || 'Meu diário',
+    short_name: localStorage.getItem(NAME_KEY) || 'Meu diário',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#fdfbf7',
+    theme_color: '#c57b82',
+    icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+  };
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(link);
+}
+
+function deriveStreamKey(pass, salt) {
+  let h = 2166136261;
+  const str = pass + '|' + salt;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function cipherText(text, keyNum) {
+  let state = keyNum || 123456789;
+  const out = [];
+  for (let i = 0; i < text.length; i++) {
+    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+    const mask = (state >>> 0) & 0xFFFF;
+    out.push(String.fromCharCode(text.charCodeAt(i) ^ mask));
+  }
+  return out.join('');
+}
+
+function encodePayload(obj, keyNum) {
+  const json = JSON.stringify(obj);
+  const scrambled = cipherText(json, keyNum);
+  return btoa(unescape(encodeURIComponent(scrambled)));
+}
+
+function decodePayload(b64, keyNum) {
+  const scrambled = decodeURIComponent(escape(atob(b64)));
+  const json = cipherText(scrambled, keyNum);
+  return JSON.parse(json);
+}
+
+function buildUI() {
+  createManifest();
+  if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark-mode');
+  const title = localStorage.getItem(NAME_KEY) || 'Meu diário';
+  document.title = title;
+
+  const root = document.getElementById('app');
+  root.style.width = '100%';
+  root.style.display = 'flex';
+  root.style.flexDirection = 'column';
+  root.style.alignItems = 'center';
+
+  root.innerHTML = [
+    '<div class="top-bar">',
+      '<div class="brand"><span id="brand-text">' + esc(title) + '</span> <span id="btn-rename" style="cursor:pointer;font-size:1.1rem;" title="Renomear">✏️</span></div>',
+      '<div style="display:flex;gap:8px;">',
+        '<button class="icon-btn" id="btn-theme">🌓 Tema</button>',
+        '<button class="icon-btn hidden" id="btn-cfg">⚙️ Config</button>',
+        '<button class="icon-btn hidden" id="btn-exit">🔒 Sair</button>',
+      '</div>',
+    '</div>',
+
+    '<div class="card" id="lock-card">',
+      '<h2>Seu espaço, suas memórias.</h2>',
+      '<p class="sub">Crie uma senha mestra para proteger seu diário. Ela não pode ser recuperada.</p>',
+      '<label class="lbl">Senha mestra</label>',
+      '<div class="pass-row">',
+        '<input type="password" id="pass-input" placeholder="Digite sua senha...">',
+        '<button class="small-btn" id="btn-eye" title="Mostrar/Ocultar">👁️</button>',
+      '</div>',
+      '<p id="lock-msg" style="color:#dc2626;font-size:0.88rem;margin:0 0 10px 0;"></p>',
+      '<button class="btn-main" id="btn-open">Abrir meu diário</button>',
+      '<button class="btn-sec" id="btn-reset-ask">🗑️ Esqueci a senha (Resetar)</button>',
+      '<p style="color:var(--text-muted);font-size:0.78rem;margin:14px 0 0 0;line-height:1.4;">O cofre fica salvo neste navegador e dispositivo. Use o botão de backup regularmente.</p>',
+    '</div>',
+
+    '<div class="card hidden" id="main-card">',
+      '<div class="date-row">',
+        '<button class="small-btn" id="btn-prev">◀</button>',
+        '<input type="date" id="date-val">',
+        '<button class="small-btn" id="btn-next">▶</button>',
+        '<button class="small-btn" id="btn-today">Hoje</button>',
+        '<button class="small-btn" id="btn-mem">🕰️ Anos anteriores</button>',
+      '</div>',
+      '<div id="date-pretty" style="font-weight:600;font-size:1.1rem;margin-bottom:10px;text-transform:capitalize;"></div>',
+      '<div class="mood-box">',
+        '<span style="font-size:0.9rem;color:var(--text-muted);">Como foi seu dia?</span>',
